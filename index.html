@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>X Executor | Roblox</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Poppins', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: #000000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 1rem;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* fundo gradiente animado */
+        .animated-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 20% 30%, #0a0a0a, #000000);
+            z-index: 0;
+        }
+
+        .animated-bg::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(45deg, rgba(255,255,255,0.01) 0px, rgba(255,255,255,0.01) 2px, transparent 2px, transparent 8px);
+            pointer-events: none;
+        }
+
+        /* partículas flutuantes */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .particle {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.06);
+            border-radius: 50%;
+            pointer-events: none;
+            animation: floatParticle linear infinite;
+        }
+
+        @keyframes floatParticle {
+            0% {
+                transform: translateY(100vh) translateX(0) rotate(0deg);
+                opacity: 0;
+            }
+            15% {
+                opacity: 0.5;
+            }
+            85% {
+                opacity: 0.5;
+            }
+            100% {
+                transform: translateY(-20vh) translateX(40px) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        /* container principal */
+        .app-container {
+            width: 100%;
+            max-width: 540px;
+            background: rgba(10, 10, 10, 0.95);
+            backdrop-filter: blur(2px);
+            border-radius: 2rem;
+            border: 1px solid rgba(42, 42, 42, 0.8);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(255, 255, 255, 0.02) inset;
+            overflow: hidden;
+            z-index: 10;
+            position: relative;
+            transition: all 0.4s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+            animation: containerFloat 0.7s ease-out;
+        }
+
+        @keyframes containerFloat {
+            0% {
+                opacity: 0;
+                transform: scale(0.95) translateY(25px);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        /* header */
+        .header {
+            padding: 1.8rem 1.5rem 1rem;
+            text-align: center;
+            border-bottom: 1px solid rgba(30, 30, 30, 0.8);
+            position: relative;
+            animation: slideDown 0.6s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-35px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .logo-wrapper {
+            position: relative;
+            display: inline-block;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: #ffffff;
+            letter-spacing: -1px;
+            animation: glowPulse 2.5s ease-in-out infinite;
+        }
+
+        @keyframes glowPulse {
+            0%, 100% {
+                text-shadow: 0 0 0px rgba(255, 255, 255, 0);
+            }
+            50% {
+                text-shadow: 0 0 12px rgba(255, 255, 255, 0.4);
+            }
+        }
+
+        .version {
+            display: inline-block;
+            background: rgba(26, 26, 26, 0.9);
+            padding: 0.2rem 0.9rem;
+            border-radius: 40px;
+            font-size: 0.7rem;
+            color: #9a9a9a;
+            margin-top: 8px;
+            border: 1px solid #2a2a2a;
+            transition: all 0.3s ease;
+            animation: fadeInUp 0.8s ease-out 0.2s both;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* tela de key */
+        .key-section {
+            padding: 1.8rem 1.8rem 2.2rem;
+            animation: contentFade 0.7s ease-out;
+        }
+
+        @keyframes contentFade {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .key-title {
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: #6a6a6a;
+            text-align: center;
+            margin-bottom: 1.5rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            animation: titleShimmer 2s ease-in-out infinite;
+        }
+
+        @keyframes titleShimmer {
+            0%, 100% {
+                opacity: 0.6;
+                letter-spacing: 2px;
+            }
+            50% {
+                opacity: 1;
+                letter-spacing: 2.5px;
+            }
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 1.2rem;
+        }
+
+        .key-input-wrapper {
+            position: relative;
+            animation: inputReveal 0.5s ease-out;
+        }
+
+        @keyframes inputReveal {
+            from {
+                opacity: 0;
+                transform: translateX(-15px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .key-input {
+            width: 100%;
+            background: #0c0c0c;
+            border: 1.5px solid #2a2a2a;
+            padding: 0.9rem 1.2rem;
+            font-size: 0.95rem;
+            border-radius: 3rem;
+            color: #ffffff;
+            outline: none;
+            transition: all 0.3s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+            font-weight: 500;
+            text-align: center;
+            letter-spacing: 1px;
+        }
+
+        .key-input:focus {
+            border-color: #6a6a6a;
+            box-shadow: 0 0 0 3px rgba(106, 106, 106, 0.2);
+            transform: scale(1.02);
+        }
+
+        .key-input::placeholder {
+            color: #3a3a3a;
+            font-weight: 400;
+            letter-spacing: 0.5px;
+        }
+
+        .continue-btn {
+            background: linear-gradient(135deg, #1a1a1a, #141414);
+            border: 1px solid #3a3a3a;
+            padding: 0.9rem;
+            border-radius: 3rem;
+            font-size: 1rem;
+            font-weight: 600;
+            color: #ffffff;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+            position: relative;
+            overflow: hidden;
+            animation: buttonGlow 0.8s ease-out 0.2s both;
+        }
+
+        @keyframes buttonGlow {
+            from {
+                opacity: 0;
+                transform: scale(0.95) translateY(15px);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        .continue-btn::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.15);
+            transform: translate(-50%, -50%);
+            transition: width 0.5s, height 0.5s;
+        }
+
+        .continue-btn:hover::after {
+            width: 250px;
+            height: 250px;
+        }
+
+        .continue-btn:hover {
+            background: linear-gradient(135deg, #242424, #1c1c1c);
+            border-color: #5a5a5a;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+        }
+
+        .continue-btn:active {
+            transform: translateY(1px);
+        }
+
+        .validation-message {
+            text-align: center;
+            font-size: 0.8rem;
+            font-weight: 500;
+            padding: 0.6rem;
+            border-radius: 2rem;
+            margin-top: 0.8rem;
+            animation: messageSlide 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        @keyframes messageSlide {
+            from {
+                opacity: 0;
+                transform: scale(0.9) translateY(-5px);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        .message-error {
+            color: #ffffff;
+            background: rgba(42, 26, 26, 0.9);
+            border: 1px solid #5a2a2a;
+        }
+
+        .message-success {
+            color: #ffffff;
+            background: rgba(26, 42, 26, 0.9);
+            border: 1px solid #3a5a3a;
+        }
+
+        .message-hidden {
+            display: none;
+        }
+
+        /* tela de download */
+        .info-dashboard {
+            display: none;
+            padding: 1.5rem 1.8rem 1.8rem;
+            animation: slideUpGlow 0.6s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+        }
+
+        @keyframes slideUpGlow {
+            from {
+                opacity: 0;
+                transform: translateY(35px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .info-card {
+            background: rgba(8, 8, 8, 0.8);
+            border-radius: 1.2rem;
+            padding: 1.1rem 1.3rem;
+            margin-bottom: 0.9rem;
+            border: 1px solid #1e1e1e;
+            transition: all 0.3s ease;
+            animation: cardAppear 0.5s cubic-bezier(0.2, 0.9, 0.4, 1.1) backwards;
+        }
+
+        .info-card:nth-child(1) { animation-delay: 0.05s; }
+        .info-card:nth-child(2) { animation-delay: 0.12s; }
+        .info-card:nth-child(3) { animation-delay: 0.19s; }
+
+        @keyframes cardAppear {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .info-card:hover {
+            transform: translateY(-2px);
+            border-color: #3a3a3a;
+            background: rgba(12, 12, 12, 0.9);
+        }
+
+        .section-title {
+            color: #7a7a7a;
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+
+        .section-text {
+            color: #c0c0c0;
+            line-height: 1.4;
+            font-size: 0.85rem;
+        }
+
+        .stats-simple {
+            display: flex;
+            gap: 1rem;
+            margin-top: 0.2rem;
+        }
+
+        .stat-simple {
+            flex: 1;
+            text-align: center;
+            padding: 0.4rem;
+            background: #0f0f0f;
+            border-radius: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .stat-simple:hover {
+            transform: scale(1.05);
+            background: #151515;
+        }
+
+        .stat-number {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #ffffff;
+        }
+
+        .stat-name {
+            font-size: 0.6rem;
+            color: #7a7a7a;
+            margin-top: 0.2rem;
+        }
+
+        .requirements {
+            display: flex;
+            gap: 0.8rem;
+            flex-wrap: wrap;
+            margin-top: 0.2rem;
+        }
+
+        .req-item {
+            background: #0f0f0f;
+            padding: 0.3rem 0.9rem;
+            border-radius: 2rem;
+            font-size: 0.7rem;
+            color: #b0b0b0;
+            border: 1px solid #2a2a2a;
+            transition: all 0.2s ease;
+        }
+
+        .req-item:hover {
+            border-color: #5a5a5a;
+            transform: translateY(-1px);
+        }
+
+        .download-area {
+            margin: 1.2rem 0 0.8rem;
+            animation: pulseSoft 2s ease-in-out infinite;
+        }
+
+        @keyframes pulseSoft {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.92;
+            }
+        }
+
+        .download-btn {
+            width: 100%;
+            background: linear-gradient(135deg, #1a1a1a, #121212);
+            border: 1px solid #3a3a3a;
+            padding: 1rem;
+            border-radius: 3rem;
+            font-weight: 700;
+            font-size: 1rem;
+            color: #ffffff;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .download-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.08), transparent);
+            transition: left 0.6s;
+        }
+
+        .download-btn:hover::before {
+            left: 100%;
+        }
+
+        .download-btn:hover {
+            background: linear-gradient(135deg, #242424, #1a1a1a);
+            border-color: #5a5a5a;
+            transform: scale(1.02);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+        }
+
+        .download-btn:active {
+            transform: scale(0.98);
+        }
+
+        .logout-link {
+            background: transparent;
+            border: none;
+            color: #6a6a6a;
+            font-size: 0.7rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            padding: 0.5rem 1.2rem;
+            border-radius: 2rem;
+            display: inline-block;
+        }
+
+        .logout-link:hover {
+            color: #aaaaaa;
+            background: rgba(26, 26, 26, 0.8);
+            transform: translateY(-1px);
+        }
+
+        /* responsividade mobile */
+        @media (max-width: 550px) {
+            body {
+                padding: 0.8rem;
+            }
+            .app-container {
+                border-radius: 1.5rem;
+            }
+            .key-section, .info-dashboard {
+                padding-left: 1.2rem;
+                padding-right: 1.2rem;
+            }
+            .header {
+                padding: 1.3rem 1rem 0.8rem;
+            }
+            h1 {
+                font-size: 2rem;
+            }
+            .stats-simple {
+                gap: 0.6rem;
+            }
+            .stat-number {
+                font-size: 1rem;
+            }
+            .section-text {
+                font-size: 0.8rem;
+            }
+            .info-card {
+                padding: 0.9rem 1.1rem;
+            }
+        }
+
+        @media (max-width: 400px) {
+            .stats-simple {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+            .requirements {
+                gap: 0.5rem;
+            }
+            .req-item {
+                font-size: 0.65rem;
+                padding: 0.2rem 0.7rem;
+            }
+        }
+
+        /* efeito de loading para botão */
+        .btn-loading {
+            pointer-events: none;
+            opacity: 0.7;
+        }
+    </style>
+</head>
+<body>
+
+<div class="animated-bg"></div>
+<div class="particles" id="particles"></div>
+
+<div class="app-container">
+    <div class="header">
+        <div class="logo-wrapper">
+            <h1>X</h1>
+        </div>
+        <div class="version">V0.1 Beta</div>
+    </div>
+
+    <!-- TELA DE KEY -->
+    <div id="keyScreen" class="key-section">
+        <div class="key-title">ACCESS KEY</div>
+        <div class="input-group">
+            <div class="key-input-wrapper">
+                <input type="text" id="licenseKeyInput" class="key-input" placeholder="X-001-2103-KEY" autocomplete="off" spellcheck="false">
+            </div>
+            <button id="continueBtn" class="continue-btn">VALIDAR</button>
+            <div id="validationMsg" class="validation-message message-hidden"></div>
+        </div>
+    </div>
+
+    <!-- TELA DE DOWNLOAD -->
+    <div id="infoScreen" class="info-dashboard">
+        <div class="info-card">
+            <div class="section-title">SOBRE</div>
+            <div class="section-text">
+                O X é um sistema seguro e organizado desenvolvido para aprimorar como os jogadores jogam, trazendo uma interface simples com foco em execução sem enrolação.
+            </div>
+        </div>
+
+        <div class="info-card">
+            <div class="section-title">CARACTERÍSTICAS</div>
+            <div class="stats-simple">
+                <div class="stat-simple">
+                    <div class="stat-number">98%</div>
+                    <div class="stat-name">sUNC</div>
+                </div>
+                <div class="stat-simple">
+                    <div class="stat-number">99%</div>
+                    <div class="stat-name">UNC</div>
+                </div>
+                <div class="stat-simple">
+                    <div class="stat-number">Velo</div>
+                    <div class="stat-name">API</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="info-card">
+            <div class="section-title">REQUISITOS</div>
+            <div class="requirements">
+                <span class="req-item">Windows 10/11</span>
+                <span class="req-item">Roblox</span>
+                <span class="req-item">.NET 10/8</span>
+            </div>
+        </div>
+
+        <div class="download-area">
+            <button id="downloadBtn" class="download-btn">BAIXAR</button>
+        </div>
+
+        <div style="text-align: center; margin-top: 0.3rem;">
+            <button id="logoutFromInfoBtn" class="logout-link">ALTERAR KEY</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function(){
+        const VALID_KEY = "X-001-2103-KEY";
+        
+        let isAuthenticated = false;
+        let currentKey = '';
+
+        const keyScreen = document.getElementById('keyScreen');
+        const infoScreen = document.getElementById('infoScreen');
+        const licenseInput = document.getElementById('licenseKeyInput');
+        const continueBtn = document.getElementById('continueBtn');
+        const validationMsg = document.getElementById('validationMsg');
+        const downloadBtn = document.getElementById('downloadBtn');
+        const logoutBtn = document.getElementById('logoutFromInfoBtn');
+
+        // criar partículas
+        function createParticles() {
+            const particlesContainer = document.getElementById('particles');
+            if (!particlesContainer) return;
+            const particleCount = window.innerWidth < 600 ? 30 : 45;
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.classList.add('particle');
+                const size = Math.random() * 3 + 1;
+                particle.style.width = size + 'px';
+                particle.style.height = size + 'px';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDuration = Math.random() * 14 + 7 + 's';
+                particle.style.animationDelay = Math.random() * 10 + 's';
+                particle.style.opacity = Math.random() * 0.3 + 0.1;
+                particlesContainer.appendChild(particle);
+            }
+        }
+
+        function showValidationMessage(text, isError) {
+            validationMsg.textContent = text;
+            validationMsg.classList.remove('message-hidden', 'message-error', 'message-success');
+            if (isError) {
+                validationMsg.classList.add('message-error');
+            } else {
+                validationMsg.classList.add('message-success');
+            }
+        }
+
+        function hideValidationMessage() {
+            validationMsg.classList.add('message-hidden');
+        }
+
+        // animação de shake
+        const shakeStyle = document.createElement("style");
+        shakeStyle.textContent = `@keyframes shakeAnim { 0%,100%{transform:translateX(0);} 20%{transform:translateX(-6px);} 60%{transform:translateX(6px);} }`;
+        document.head.appendChild(shakeStyle);
+
+        function shakeElement(element) {
+            if (!element) return;
+            element.style.animation = 'shakeAnim 0.25s ease-in-out';
+            setTimeout(() => { element.style.animation = ''; }, 250);
+        }
+
+        function validateKey() {
+            let rawKey = licenseInput.value.trim();
+            if (rawKey === "") {
+                showValidationMessage("Key inválida", true);
+                shakeElement(licenseInput);
+                licenseInput.style.borderColor = "#6a2a2a";
+                setTimeout(() => { licenseInput.style.borderColor = "#2a2a2a"; }, 500);
+                return false;
+            }
+
+            if (rawKey === VALID_KEY) {
+                showValidationMessage("Key válida", false);
+                licenseInput.style.borderColor = "#3a6a3a";
+                setTimeout(() => { licenseInput.style.borderColor = "#2a2a2a"; }, 800);
+                return true;
+            } else {
+                showValidationMessage("Key inválida", true);
+                shakeElement(licenseInput);
+                licenseInput.style.borderColor = "#6a2a2a";
+                setTimeout(() => { licenseInput.style.borderColor = "#2a2a2a"; }, 500);
+                return false;
+            }
+        }
+
+        const fadeOutStyle = document.createElement("style");
+        fadeOutStyle.textContent = `@keyframes fadeOutUpAnim { from { opacity: 1; transform: translateY(0); } to { opacity: 0; transform: translateY(-20px); } }`;
+        document.head.appendChild(fadeOutStyle);
+
+        function proceedIfValid() {
+            const isValid = validateKey();
+            
+            if (isValid) {
+                const rawKey = licenseInput.value.trim();
+                currentKey = rawKey;
+                isAuthenticated = true;
+                
+                sessionStorage.setItem('x_executor_auth', JSON.stringify({ key: currentKey, validated: true, timestamp: Date.now() }));
+                
+                continueBtn.style.opacity = "0.7";
+                continueBtn.disabled = true;
+                
+                setTimeout(() => {
+                    keyScreen.style.animation = 'fadeOutUpAnim 0.3s ease forwards';
+                    setTimeout(() => {
+                        keyScreen.style.display = "none";
+                        infoScreen.style.display = "block";
+                        infoScreen.style.animation = "slideUpGlow 0.55s cubic-bezier(0.2, 0.9, 0.4, 1.1)";
+                        continueBtn.disabled = false;
+                        continueBtn.style.opacity = "1";
+                    }, 280);
+                }, 550);
+            } else {
+                licenseInput.focus();
+            }
+        }
+
+        function triggerDownload() {
+            const blobContent = `X Executor - v0.1 Beta
+
+Key Utilizada: ${currentKey}
+Data: ${new Date().toLocaleString()}
+
+Sobre:
+O X é um sistema seguro e organizado desenvolvido para aprimorar como os jogadores jogam, trazendo uma interface simples com foco em execução sem enrolação.
+
+Características:
+• 98% sUNC
+• 99% UNC
+• Velo API
+
+Requisitos:
+• Windows 10/11
+• Roblox
+• .NET 10/8
+
+Instalação:
+1. Extraia o arquivo
+2. Execute como administrador
+3. Insira a key: X-001-2103-KEY
+
+X Executor Team`;
+            
+            const blob = new Blob([blobContent], { type: 'application/octet-stream' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'X_Executor_v0.1_Beta.exe';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            const originalText = downloadBtn.innerHTML;
+            downloadBtn.innerHTML = '✓ INICIADO';
+            downloadBtn.style.transform = 'scale(1.02)';
+            setTimeout(() => {
+                downloadBtn.innerHTML = originalText;
+                downloadBtn.style.transform = '';
+            }, 1800);
+        }
+
+        function resetToKeyScreen() {
+            infoScreen.style.animation = 'fadeOutUpAnim 0.25s ease forwards';
+            setTimeout(() => {
+                infoScreen.style.display = "none";
+                keyScreen.style.display = "block";
+                keyScreen.style.animation = "contentFade 0.5s ease-out";
+                licenseInput.value = "";
+                isAuthenticated = false;
+                currentKey = '';
+                hideValidationMessage();
+                licenseInput.style.borderColor = "#2a2a2a";
+                continueBtn.disabled = false;
+                continueBtn.style.opacity = "1";
+                sessionStorage.removeItem('x_executor_auth');
+                setTimeout(() => licenseInput.focus(), 120);
+            }, 250);
+        }
+
+        function checkStoredSession() {
+            const stored = sessionStorage.getItem('x_executor_auth');
+            if (stored) {
+                try {
+                    const data = JSON.parse(stored);
+                    if (data.validated === true && data.key === VALID_KEY) {
+                        currentKey = data.key;
+                        isAuthenticated = true;
+                        keyScreen.style.display = "none";
+                        infoScreen.style.display = "block";
+                        return true;
+                    } else {
+                        sessionStorage.removeItem('x_executor_auth');
+                    }
+                } catch(e) {
+                    sessionStorage.removeItem('x_executor_auth');
+                }
+            }
+            return false;
+        }
+
+        function handleResize() {
+            // recriar partículas em resize para manter responsividade
+            const particlesContainer = document.getElementById('particles');
+            if (particlesContainer) {
+                while (particlesContainer.firstChild) {
+                    particlesContainer.removeChild(particlesContainer.firstChild);
+                }
+                createParticles();
+            }
+        }
+
+        function bindEvents() {
+            continueBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                proceedIfValid();
+            });
+            
+            licenseInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    proceedIfValid();
+                }
+            });
+            
+            licenseInput.addEventListener('input', () => {
+                licenseInput.style.borderColor = "#2a2a2a";
+                if (!validationMsg.classList.contains('message-hidden') && validationMsg.textContent === "Key inválida") {
+                    hideValidationMessage();
+                }
+            });
+            
+            if (downloadBtn) {
+                downloadBtn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    if (isAuthenticated) {
+                        triggerDownload();
+                    } else {
+                        alert('Sessão expirada. Insira a key novamente.');
+                        resetToKeyScreen();
+                    }
+                });
+            }
+            
+            if (logoutBtn) {
+                logoutBtn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    resetToKeyScreen();
+                });
+            }
+            
+            window.addEventListener('resize', () => {
+                setTimeout(handleResize, 100);
+            });
+        }
+
+        function init() {
+            createParticles();
+            bindEvents();
+            const hasSession = checkStoredSession();
+            if (!hasSession) {
+                keyScreen.style.display = 'block';
+                infoScreen.style.display = 'none';
+                licenseInput.focus();
+                hideValidationMessage();
+            } else {
+                keyScreen.style.display = 'none';
+                infoScreen.style.display = 'block';
+            }
+        }
+        
+        init();
+    })();
+</script>
+</body>
+</html>
